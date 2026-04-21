@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuantPAC — Documentazione Tecnica</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']], tags: 'ams' },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<style>
+:root {
+  --ink:       #1a1a2e;
+  --ink-light: #3d3d5c;
+  --muted:     #7a7a9a;
+  --rule:      #dcdcec;
+  --bg:        #fafaf8;
+  --bg-alt:    #f3f3ef;
+  --accent:    #1f4e79;
+  --accent2:   #c0392b;
+  --gold:      #9a7c2e;
+  --green:     #2e7d32;
+  --code-bg:   #1e1e2e;
+  --code-fg:   #cdd6f4;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 16.5px; line-height: 1.80;
+  color: var(--ink); background: var(--bg);
+}
+.page-wrap { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+
+nav.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--accent); color: #fff; padding: 2.4rem 1.6rem 3rem;
+}
+nav.sidebar .logo { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; margin-bottom: .3rem; }
+nav.sidebar .logo-sub {
+  font-size: .68rem; letter-spacing: .12em; text-transform: uppercase;
+  color: rgba(255,255,255,.5); margin-bottom: 2rem; padding-bottom: 1.4rem;
+  border-bottom: 1px solid rgba(255,255,255,.18);
+}
+nav.sidebar h6 {
+  font-size: .62rem; letter-spacing: .14em; text-transform: uppercase;
+  color: rgba(255,255,255,.42); margin: 1.6rem 0 .5rem;
+  font-family: 'Source Serif 4', serif; font-weight: 600;
+}
+nav.sidebar a {
+  display: block; font-size: .80rem; color: rgba(255,255,255,.78);
+  text-decoration: none; padding: .26rem 0 .26rem .6rem;
+  border-left: 2px solid transparent; transition: all .16s; line-height: 1.45;
+}
+nav.sidebar a:hover, nav.sidebar a.active { color: #fff; border-left-color: #fff; padding-left: 1rem; }
+
+main { padding: 4rem 5rem 6rem 4.5rem; max-width: 880px; }
+
+.cover { border-bottom: 2px solid var(--ink); margin-bottom: 3.5rem; padding-bottom: 2.5rem; }
+.cover .kicker { font-size: .70rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: .6rem; }
+.cover h1 { font-family: 'Playfair Display', serif; font-size: 2.9rem; font-weight: 700; line-height: 1.15; margin-bottom: .9rem; }
+.cover .subtitle { font-size: 1.05rem; color: var(--ink-light); font-style: italic; max-width: 620px; margin-bottom: 1.6rem; line-height: 1.6; }
+.cover .meta { display: flex; gap: 2rem; font-size: .78rem; color: var(--muted); letter-spacing: .04em; }
+.cover .meta span::before { content: '— '; }
+
+.part-label {
+  display: inline-block; font-size: .63rem; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--accent); font-weight: 600; margin-bottom: .4rem; font-family: 'Source Serif 4', serif;
+}
+h2 {
+  font-family: 'Playfair Display', serif; font-size: 1.85rem; font-weight: 700;
+  margin-top: 3.2rem; margin-bottom: .5rem; line-height: 1.2;
+  border-bottom: 1.5px solid var(--rule); padding-bottom: .5rem;
+}
+h3 { font-family: 'Playfair Display', serif; font-size: 1.22rem; font-weight: 700; margin-top: 2.2rem; margin-bottom: .35rem; }
+h4 {
+  font-size: .86rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--ink-light); margin-top: 1.6rem; margin-bottom: .25rem; font-family: 'Source Serif 4', serif;
+}
+
+p { margin-bottom: 1rem; }
+p + p { text-indent: 1.4em; }
+section > p:first-of-type, h3 + p, h4 + p, .formula-block + p, .callout + p, table + p { text-indent: 0; }
+strong { font-weight: 600; color: var(--ink); }
+
+.notation {
+  width: 100%; border-collapse: collapse; font-size: .88rem; margin: 1.4rem 0;
+}
+.notation thead tr { background: var(--bg-alt); }
+.notation thead th {
+  padding: .5rem .9rem; font-weight: 600; text-align: left;
+  border-bottom: 2px solid var(--rule); color: var(--ink-light);
+  font-size: .76rem; letter-spacing: .06em; text-transform: uppercase;
+}
+.notation tbody td { padding: .42rem .9rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.notation tbody td:first-child { font-family: 'JetBrains Mono', monospace; font-size: .82rem; color: var(--accent); white-space: nowrap; }
+.notation tbody td:nth-child(2) { color: var(--ink); }
+.notation tbody td:nth-child(3) { color: var(--muted); font-size: .84rem; font-style: italic; }
+
+.formula-block {
+  background: var(--bg-alt); border-left: 3px solid var(--accent);
+  border-radius: 0 4px 4px 0; padding: 1.1rem 1.6rem;
+  margin: 1.4rem 0; overflow-x: auto; line-height: 2.2;
+}
+
+.tbl-wrap { overflow-x: auto; margin: 1.4rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+thead tr { background: var(--accent); color: #fff; }
+thead th { padding: .55rem .9rem; font-weight: 600; letter-spacing: .04em; text-align: left; }
+tbody tr:nth-child(even) { background: var(--bg-alt); }
+tbody td { padding: .45rem .9rem; border-bottom: 1px solid var(--rule); color: var(--ink-light); }
+tbody td:first-child { color: var(--ink); font-weight: 500; }
+
+.callout { border-radius: 4px; padding: .9rem 1.2rem; margin: 1.4rem 0; font-size: .9rem; line-height: 1.65; }
+.callout.note { background: #e8f0f9; border-left: 3px solid var(--accent); }
+.callout.warn { background: #fef3cd; border-left: 3px solid var(--gold); }
+.callout.def  { background: #f0f4f0; border-left: 3px solid var(--green); }
+.callout strong { display: block; margin-bottom: .3rem; font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; }
+
+.pull {
+  font-family: 'Playfair Display', serif; font-size: 1.15rem; font-style: italic;
+  color: var(--ink-light); border-top: 1.5px solid var(--rule); border-bottom: 1.5px solid var(--rule);
+  padding: 1rem 0; margin: 2rem 0; line-height: 1.6;
+}
+
+hr.section { border: none; border-top: 2px solid var(--rule); margin: 3rem 0; }
+ol.refs { font-size: .82rem; color: var(--muted); padding-left: 1.4rem; }
+ol.refs li { margin-bottom: .4rem; }
+ol.steps { padding-left: 1.4rem; color: var(--ink-light); margin: .8rem 0 1rem; }
+ol.steps li { margin-bottom: .4rem; }
+
+code {
+  font-family: 'JetBrains Mono', monospace; font-size: .82em;
+  background: var(--bg-alt); padding: .1em .35em; border-radius: 3px; color: var(--accent2);
+}
+
+@media print {
+  nav.sidebar { display: none; }
+  .page-wrap  { grid-template-columns: 1fr; }
+  main        { padding: 2cm; max-width: none; }
+  h2          { page-break-before: always; }
+  .formula-block { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+<nav class="sidebar">
+  <div class="logo">QuantPAC</div>
+  <div class="logo-sub">Documentazione Tecnica</div>
+
+  <h6>Introduzione</h6>
+  <a href="#intro">Architettura del sistema</a>
+  <a href="#data-model">Modello dati</a>
+
+  <h6>Notebook 1 — Optimizer</h6>
+  <a href="#opt-overview">Panoramica</a>
+  <a href="#opt-notation">Notazione</a>
+  <a href="#opt-returns">Rendimenti e statistiche</a>
+  <a href="#opt-sharpe-ratio">Indice di Sharpe</a>
+  <a href="#opt-markowitz">Modello 1 — Max Sharpe</a>
+  <a href="#opt-minvol">Modello 2 — Min Volatility</a>
+  <a href="#opt-rp">Modello 3 — Risk Parity</a>
+  <a href="#opt-momentum">Modello 4 — Momentum</a>
+  <a href="#opt-bl">Modello 5 — Black-Litterman</a>
+  <a href="#opt-integer">Allocazione intera</a>
+  <a href="#opt-dip">Regola Dip-Buying</a>
+  <a href="#opt-frontier">Frontiera efficiente</a>
+
+  <h6>Notebook 2 — RiskManager</h6>
+  <a href="#risk-overview">Panoramica</a>
+  <a href="#risk-notation">Notazione</a>
+  <a href="#risk-var">VaR storico</a>
+  <a href="#risk-param">VaR parametrico</a>
+  <a href="#risk-cvar">CVaR / Expected Shortfall</a>
+  <a href="#risk-backt">Backtesting del VaR</a>
+  <a href="#risk-mdd">Maximum Drawdown</a>
+  <a href="#risk-vol">Volatility Targeting</a>
+  <a href="#risk-rc">Risk Contribution</a>
+  <a href="#risk-stress">Stress Testing</a>
+
+  <h6>Appendici</h6>
+  <a href="#appendix-data">Struttura Excel</a>
+  <a href="#appendix-limits">Limiti e cautele</a>
+  <a href="#appendix-refs">Riferimenti</a>
+</nav>
+
+<main>
+
+<div class="cover" id="top">
+  <div class="kicker">Documentazione accademica</div>
+  <h1>QuantPAC Optimizer<br>&amp; PAC RiskManager</h1>
+  <p class="subtitle">Metodologie quantitative per la gestione di un Piano di Accumulo Capitale su ETF, ETC e criptovalute tramite Trade Republic.</p>
+  <div class="meta">
+    <span>Versione 2.1</span>
+    <span>Python 3.10 · yfinance · scipy · openpyxl</span>
+    <span>Jupyter Lab</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ INTRODUZIONE ═══ -->
+<section id="intro">
+  <div class="part-label">Introduzione</div>
+  <h2>Architettura del sistema</h2>
+  <p>Il progetto è composto da due notebook Jupyter indipendenti ma interconnessi, che condividono un unico file sorgente (<code>Idea_template.xlsx</code>). Il design a file unico garantisce che qualsiasi aggiunta di strumenti — un nuovo ETF, un ETC, una criptovaluta — si propaghi automaticamente a entrambi i notebook senza modifiche al codice.</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Componente</th><th>File</th><th>Funzione principale</th></tr></thead>
+      <tbody>
+        <tr><td>Dati e configurazione</td><td>Idea_template.xlsx</td><td>Storico acquisti, lista strumenti, parametri budget</td></tr>
+        <tr><td>Optimizer</td><td>QuantPAC_Optimizer.ipynb</td><td>Ottimizzazione portafoglio, raccomandazione ordine settimanale</td></tr>
+        <tr><td>RiskManager</td><td>PAC_RiskManager.ipynb</td><td>Analisi del rischio: VaR, drawdown, stress testing</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Entrambi i notebook seguono la stessa pipeline a cinque fasi: (1) lettura della configurazione dal foglio <em>Config</em>, (2) lettura dello storico acquisti dal foglio <em>Data</em>, (3) scaricamento dei prezzi storici via <strong>Yahoo Finance</strong> (<code>yfinance</code>), (4) calcoli quantitativi in memoria, (5) scrittura dei risultati nel foglio <em>Results</em> e opzionalmente export in CSV.</p>
+</section>
+
+<section id="data-model">
+  <h2>Modello dati</h2>
+  <h3>Foglio Config</h3>
+  <p>Contiene la lista degli strumenti (righe 4–N) e le impostazioni di budget. Ogni strumento è identificato da un <strong>Label</strong> univoco (es. <code>SP500</code>, <code>BTC</code>) che funge da chiave primaria in tutto il sistema. Il ticker Yahoo Finance associato viene usato per il download automatico dei prezzi.</p>
+  <h3>Foglio Data</h3>
+  <p>Registra ogni singolo acquisto PAC con cinque colonne: Label, Date, Price (EUR), Units, Invested (EUR). Il campo <em>Invested</em> è derivato (= Price × Units) ma viene conservato per leggibilità. I notebook lo ricalcolano sempre in Python per evitare problemi con formule non valutate da <code>openpyxl</code> in modalità <code>read_only</code>.</p>
+  <h3>Foglio Results</h3>
+  <p>Scritto interamente dai notebook a ogni esecuzione tramite <code>openpyxl</code> in modalità write. Viene cancellato e riscritto dalla cella di export e non deve essere modificato manualmente.</p>
+  <div class="callout warn">
+    <strong>Attenzione operativa</strong>
+    Il file Excel deve essere <em>chiuso</em> in Excel o LibreOffice prima di eseguire la cella di scrittura. Un file aperto da un'altra applicazione mantiene un lock esclusivo sul filesystem; <code>openpyxl</code> non riesce ad acquisirlo e solleva <code>PermissionError</code>.
+  </div>
+</section>
+
+<hr class="section">
+
+<!-- ═══════════════════════════════════════ OPTIMIZER ═══ -->
+<section id="opt-overview">
+  <div class="part-label">Notebook 1</div>
+  <h2>QuantPAC Optimizer</h2>
+  <p>L'obiettivo del primo notebook è duplice: fotografare la performance corrente del portafoglio e calcolare l'allocazione ottimale dell'ordine settimanale secondo cinque modelli quantitativi distinti. Il risultato pratico è una tabella che indica quanti euro investire su ciascuno strumento nella prossima seduta, rispettando budget e vincoli di piattaforma.</p>
+</section>
+
+<section id="opt-notation">
+  <h3>Notazione</h3>
+  <table class="notation">
+    <thead><tr><th>Simbolo</th><th>Definizione</th><th>Dimensione</th></tr></thead>
+    <tbody>
+      <tr><td>$N$</td><td>Numero di strumenti nel portafoglio</td><td>scalare</td></tr>
+      <tr><td>$T$</td><td>Numero di periodi (settimane) nel campione</td><td>scalare</td></tr>
+      <tr><td>$P_{i,t}$</td><td>Prezzo dello strumento $i$ al tempo $t$</td><td>scalare</td></tr>
+      <tr><td>$r_{i,t}$</td><td>Log-rendimento settimanale dello strumento $i$ al tempo $t$</td><td>scalare</td></tr>
+      <tr><td>$\mathbf{r}_t$</td><td>Vettore dei log-rendimenti al tempo $t$</td><td>$N \times 1$</td></tr>
+      <tr><td>$\mathbf{w}$</td><td>Vettore dei pesi di portafoglio, $\mathbf{1}^\top\mathbf{w}=1$, $w_i\ge 0$</td><td>$N \times 1$</td></tr>
+      <tr><td>$\hat{\boldsymbol{\mu}}$</td><td>Vettore dei rendimenti attesi stimati, annualizzati</td><td>$N \times 1$</td></tr>
+      <tr><td>$\hat{\boldsymbol{\Sigma}}$</td><td>Matrice di covarianza stimata, annualizzata</td><td>$N \times N$</td></tr>
+      <tr><td>$\hat{\sigma}_i$</td><td>Volatilità annualizzata dello strumento $i$: $\hat{\sigma}_i = \sqrt{\hat{\Sigma}_{ii}}$</td><td>scalare</td></tr>
+      <tr><td>$\mu_p(\mathbf{w})$</td><td>Rendimento atteso di portafoglio: $\mathbf{w}^\top\hat{\boldsymbol{\mu}}$</td><td>scalare</td></tr>
+      <tr><td>$\sigma_p(\mathbf{w})$</td><td>Volatilità di portafoglio: $\sqrt{\mathbf{w}^\top\hat{\boldsymbol{\Sigma}}\mathbf{w}}$</td><td>scalare</td></tr>
+      <tr><td>$\mathbf{1}$</td><td>Vettore colonna di uni</td><td>$N \times 1$</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="opt-returns">
+  <h3>Rendimenti logaritmici e stima delle statistiche</h3>
+  <p>I log-rendimenti settimanali costituiscono la materia prima di tutti i modelli. A differenza dei rendimenti aritmetici semplici, i log-return sono <em>additivi nel tempo</em>: la somma di $T$ log-rendimenti coincide con il rendimento cumulato su $T$ periodi.</p>
+
+  <div class="formula-block">
+    $$r_{i,t} = \ln\!\left(\frac{P_{i,t}}{P_{i,t-1}}\right)$$
+  </div>
+
+  <p>La relazione con il rendimento aritmetrico è $r_{i,t} = \ln(1 + R_{i,t}) \approx R_{i,t}$, con l'approssimazione accurata per $|R_{i,t}| \lesssim 10\%$.</p>
+
+  <h4>Stima della media, varianza e covarianza</h4>
+  <p>Le statistiche vengono stimate sul campione di $T$ osservazioni settimanali e annualizzate sotto l'ipotesi che i rendimenti siano i.i.d.:</p>
+
+  <div class="formula-block">
+    $$\hat{\mu}_i = \frac{1}{T}\sum_{t=1}^{T} r_{i,t} \;\times\; 52 \qquad \text{(media annualizzata)}$$
+
+    $$\hat{\sigma}_i^2 = \frac{1}{T-1}\sum_{t=1}^{T} \bigl(r_{i,t} - \bar{r}_i\bigr)^2 \;\times\; 52 \qquad \text{(varianza annualizzata)}$$
+
+    $$\hat{\sigma}_{ij} = \frac{1}{T-1}\sum_{t=1}^{T} \bigl(r_{i,t} - \bar{r}_i\bigr)\bigl(r_{j,t} - \bar{r}_j\bigr) \;\times\; 52 \qquad \text{(covarianza annualizzata)}$$
+  </div>
+
+  <p>dove $\bar{r}_i = \frac{1}{T}\sum_t r_{i,t}$ è la media campionaria settimanale. La moltiplicazione della varianza per $52$ e non per $\sqrt{52}$ deriva dalla relazione $\mathrm{Var}(\sum_t r_t) = T\cdot\mathrm{Var}(r_t)$ sotto i.i.d., mentre la deviazione standard scala come $\hat{\sigma}_i^{\mathrm{ann}} = \hat{\sigma}_i^{\mathrm{wk}} \cdot \sqrt{52}$.</p>
+
+  <p>In forma matriciale:</p>
+
+  <div class="formula-block">
+    $$\hat{\boldsymbol{\Sigma}} = \frac{52}{T-1} \sum_{t=1}^{T} \bigl(\mathbf{r}_t - \bar{\mathbf{r}}\bigr)\bigl(\mathbf{r}_t - \bar{\mathbf{r}}\bigr)^\top$$
+  </div>
+
+  <div class="callout note">
+    <strong>Divisore $T-1$ vs $T$</strong>
+    Pandas usa il divisore $T-1$ (stimatore non distorto della varianza di popolazione). Per $T \approx 104$ settimane la differenza è circa 1%, trascurabile ma importante che sia coerente in tutti i calcoli.
+  </div>
+</section>
+
+<section id="opt-sharpe-ratio">
+  <h3>Indice di Sharpe</h3>
+  <p>Il rapporto di Sharpe (Sharpe, 1966) misura il rendimento in eccesso per unità di rischio. Nella forma generale prevede il tasso privo di rischio $r_f$; nell'implementazione $r_f = 0$, scelta accettabile quando si comparano portafogli alternativi nella stessa valuta e asset class.</p>
+
+  <div class="formula-block">
+    $$S(\mathbf{w}) = \frac{\mathbf{w}^\top\hat{\boldsymbol{\mu}} - r_f}{\sqrt{\mathbf{w}^\top\hat{\boldsymbol{\Sigma}}\,\mathbf{w}}} \;\xrightarrow{r_f\,=\,0}\; \frac{\mathbf{w}^\top\hat{\boldsymbol{\mu}}}{\sigma_p(\mathbf{w})}$$
+  </div>
+
+  <p>Lo Sharpe ratio è <em>invariante rispetto alla scala</em>: moltiplicare $\mathbf{w}$ per una costante positiva non lo modifica. Questa proprietà implica che il portafoglio a massimo Sharpe è il punto sulla frontiera efficiente tangente alla Capital Market Line, ed è unico a meno di riscalamento.</p>
+</section>
+
+<section id="opt-markowitz">
+  <h3>Modello 1 — Massimizzazione del rapporto di Sharpe</h3>
+  <p>Il modello di Markowitz (1952) formalizza la scelta di portafoglio come un problema di ottimizzazione media-varianza.</p>
+
+  <div class="formula-block">
+    $$\max_{\mathbf{w}}\; S(\mathbf{w}) = \frac{\mathbf{w}^\top\hat{\boldsymbol{\mu}}}{\sqrt{\mathbf{w}^\top\hat{\boldsymbol{\Sigma}}\,\mathbf{w}}} \qquad \text{s.t.}\quad \mathbf{1}^\top\mathbf{w} = 1,\quad w_i \ge 0 \;\;\forall i$$
+  </div>
+
+  <p>Il problema è non convesso a causa del denominatore non lineare, ma è equivalente — tramite il cambio di variabile di Tobin (1958) $\mathbf{y} = \mathbf{w}/(\mathbf{1}^\top\mathbf{w})$ — a un programma quadratico convesso. <code>scipy.optimize.minimize</code> con metodo SLSQP (Sequential Least-Squares Programming) lo risolve costruendo una sequenza di approssimazioni quadratiche del Lagrangiano.</p>
+
+  <h4>Condizioni di ottimalità (KKT)</h4>
+  <p>Le condizioni di Karush-Kuhn-Tucker al primo ordine impongono che all'ottimo, per ogni asset attivo ($w_i > 0$), il rendimento marginale per unità di rischio marginale sia uniforme:</p>
+
+  <div class="formula-block">
+    $$\frac{\hat{\mu}_i}{\sigma_p} - S^* \cdot \frac{(\hat{\boldsymbol{\Sigma}}\mathbf{w}^*)_i}{\sigma_p} = \lambda \qquad \forall i : w_i^* > 0$$
+  </div>
+
+  <p>Interpretazione: all'ottimo il contributo marginale al rendimento di ogni asset attivo è proporzionale al suo contributo marginale alla volatilità, con costante di proporzionalità $S^*$ (lo Sharpe ottimale).</p>
+</section>
+
+<section id="opt-minvol">
+  <h3>Modello 2 — Minima Volatilità</h3>
+  <p>Il portafoglio a minima varianza globale (GMV) ignora il rendimento atteso e minimizza la sola varianza di portafoglio. È preferito quando si ha scarsa fiducia nelle stime di $\hat{\boldsymbol{\mu}}$, notoriamente instabili (Merton, 1980; Best &amp; Grauer, 1991).</p>
+
+  <div class="formula-block">
+    $$\min_{\mathbf{w}}\; \sigma_p^2(\mathbf{w}) = \mathbf{w}^\top\hat{\boldsymbol{\Sigma}}\,\mathbf{w} \qquad \text{s.t.}\quad \mathbf{1}^\top\mathbf{w} = 1,\quad w_i \ge 0 \;\;\forall i$$
+  </div>
+
+  <p>Senza il vincolo $w_i \ge 0$, la soluzione analitica è:</p>
+
+  <div class="formula-block">
+    $$\mathbf{w}^*_{\mathrm{GMV}} = \frac{\hat{\boldsymbol{\Sigma}}^{-1}\mathbf{1}}{\mathbf{1}^\top\hat{\boldsymbol{\Sigma}}^{-1}\mathbf{1}}$$
+  </div>
+
+  <p>Con il vincolo di non negatività (no short selling) la soluzione non è più analitica e viene ottenuta numericamente con SLSQP. Empiricamente il portafoglio GMV tende a sovra-pesare strumenti a bassa volatilità e a concentrarsi su pochi asset, con rischio di over-fitting sulla struttura di covarianza campionaria.</p>
+</section>
+
+<section id="opt-rp">
+  <h3>Modello 3 — Risk Parity</h3>
+  <p>Il principio della Risk Parity (Maillard, Roncalli &amp; Teïletche, 2010) equalizza i <em>contributi al rischio</em> di ogni strumento invece dei pesi in valore.</p>
+
+  <h4>Decomposizione del rischio</h4>
+  <p>La varianza di portafoglio $\sigma_p^2 = \mathbf{w}^\top\hat{\boldsymbol{\Sigma}}\mathbf{w}$ si decompone per il teorema di Eulero applicato alle funzioni omogenee di grado 2:</p>
+
+  <div class="formula-block">
+    $$\text{MRC}_i = \frac{\partial \sigma_p}{\partial w_i} = \frac{(\hat{\boldsymbol{\Sigma}}\mathbf{w})_i}{\sigma_p}$$
+
+    $$\text{RC}_i = w_i \cdot \text{MRC}_i = \frac{w_i\,(\hat{\boldsymbol{\Sigma}}\mathbf{w})_i}{\sigma_p}$$
+
+    $$\sum_{i=1}^{N} \text{RC}_i = \sigma_p \qquad \text{(proprietà di decomposizione esatta)}$$
+  </div>
+
+  <h4>Problema di ottimizzazione</h4>
+  <p>La condizione Risk Parity $\text{RC}_i = \text{RC}_j\;\forall i,j$ equivale a $w_i(\hat{\boldsymbol{\Sigma}}\mathbf{w})_i = w_j(\hat{\boldsymbol{\Sigma}}\mathbf{w})_j$. Non ammettendo soluzione analitica generale, si minimizza la dispersione dei contributi:</p>
+
+  <div class="formula-block">
+    $$\min_{\mathbf{w}}\; \mathcal{L}_{\mathrm{RP}}(\mathbf{w}) = \sum_{i=1}^N \sum_{j=1}^N \bigl(\text{RC}_i - \text{RC}_j\bigr)^2 \qquad \text{s.t.}\quad \mathbf{1}^\top\mathbf{w} = 1,\quad w_i \ge 0 \;\;\forall i$$
+  </div>
+
+  <p>Risolto con SLSQP, tolleranza <code>ftol=1e-12</code>. La convergenza a un ottimo globale è garantita per la convessità dell'obiettivo (Roncalli, 2013).</p>
+
+  <div class="callout def">
+    <strong>Caso limite: strumenti non correlati</strong>
+    Se $\hat{\boldsymbol{\Sigma}} = \mathrm{diag}(\hat{\sigma}_1^2, \ldots, \hat{\sigma}_N^2)$, il portafoglio Risk Parity ha pesi $w_i^* \propto 1/\hat{\sigma}_i$. La correlazione positiva spinge i pesi verso l'uguale ponderazione; quella negativa li allontana.
+  </div>
+</section>
+
+<section id="opt-momentum">
+  <h3>Modello 4 — Momentum</h3>
+  <p>Il fattore Momentum (Jegadeesh &amp; Titman, 1993) sfrutta la persistenza dei rendimenti: strumenti che hanno performato bene nei mesi recenti tendono statisticamente a continuare. Lo score composito media tre finestre temporali per catturare dinamiche di breve, medio e lungo periodo.</p>
+
+  <div class="formula-block">
+    $$\text{mom}_i^{(k)} = \frac{P_{i,T}}{P_{i,T-k}} - 1 \qquad k \in \{13,\; 26,\; 52\} \text{ settimane}$$
+
+    $$\text{mom}_i = \frac{1}{|\mathcal{K}|}\sum_{k \in \mathcal{K}} \text{mom}_i^{(k)}$$
+
+    $$w_i = \frac{\max(\text{mom}_i,\; 0)}{\displaystyle\sum_{j=1}^N \max(\text{mom}_j,\; 0)}$$
+  </div>
+
+  <p>Il clip a zero implementa un filtro di time-series momentum (Moskowitz, Ooi &amp; Pedersen, 2012): strumenti con momentum negativo ricevono peso zero, equivalente a una posizione neutrale coerente con un PAC che non prevede vendite.</p>
+
+  <div class="callout note">
+    <strong>Reverse al brevissimo termine</strong>
+    La letteratura sul cross-sectional momentum esclude tipicamente l'ultimo mese per evitare il mean-reversion da bid-ask bounce. Questa implementazione non applica tale esclusione per semplicità.
+  </div>
+</section>
+
+<section id="opt-bl">
+  <h3>Modello 5 — Black-Litterman</h3>
+  <p>Il modello Black-Litterman (1990, 1992) risolve la sensibilità estrema del portafoglio di Markowitz alle stime di $\hat{\boldsymbol{\mu}}$, combinando un prior bayesiano fondato sull'equilibrio di mercato con le <em>views</em> soggettive dell'investitore.</p>
+
+  <h4>Step 1 — Rendimenti di equilibrio (Prior)</h4>
+  <p>I rendimenti impliciti $\boldsymbol{\Pi}$ sono i rendimenti che renderebbero ottimali i pesi di mercato $\mathbf{w}_{\mathrm{mkt}}$ nel modello CAPM, ottenuti per inversione:</p>
+
+  <div class="formula-block">
+    $$\boldsymbol{\Pi} = \delta\,\hat{\boldsymbol{\Sigma}}\,\mathbf{w}_{\mathrm{mkt}}$$
+  </div>
+
+  <table class="notation">
+    <thead><tr><th>Simbolo</th><th>Definizione</th><th>Valore</th></tr></thead>
+    <tbody>
+      <tr><td>$\boldsymbol{\Pi}$</td><td>Rendimenti di equilibrio impliciti nel mercato</td><td>calcolato</td></tr>
+      <tr><td>$\delta$</td><td>Coefficiente di avversione al rischio dell'investitore medio</td><td>$2.5$</td></tr>
+      <tr><td>$\mathbf{w}_{\mathrm{mkt}}$</td><td>Proxy del portafoglio di mercato</td><td>pesi uguali $1/N$</td></tr>
+      <tr><td>$\tau$</td><td>Scaling dell'incertezza sul prior (tipicamente $1/T$ o $0.05$)</td><td>$0.05$</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Step 2 — Encoding delle views</h4>
+  <p>Le views dell'investitore assumono la forma $\mathbf{P}\boldsymbol{\mu} = \mathbf{q} + \boldsymbol{\varepsilon}$, con $\boldsymbol{\varepsilon} \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\Omega})$:</p>
+
+  <table class="notation">
+    <thead><tr><th>Simbolo</th><th>Definizione</th><th>Valore</th></tr></thead>
+    <tbody>
+      <tr><td>$K$</td><td>Numero di views espresse dall'investitore</td><td>$1$</td></tr>
+      <tr><td>$\mathbf{P}$</td><td>Matrice di picking $K \times N$: riga $k$ seleziona gli asset coinvolti nella view $k$</td><td>$[1,-1,0,\ldots]$</td></tr>
+      <tr><td>$\mathbf{q}$</td><td>Vettore $K \times 1$ dei rendimenti attesi nelle views</td><td>$[0.05]$ (5% annuo)</td></tr>
+      <tr><td>$\boldsymbol{\Omega}$</td><td>Matrice $K \times K$ di incertezza sulle views (diagonale)</td><td>$\mathrm{diag}(0.001)$</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Step 3 — Aggiornamento bayesiano</h4>
+
+  <div class="formula-block">
+    $$\mathbf{M}^{-1} = \Bigl[(\tau\hat{\boldsymbol{\Sigma}})^{-1} + \mathbf{P}^\top\boldsymbol{\Omega}^{-1}\mathbf{P}\Bigr]^{-1}$$
+
+    $$\hat{\boldsymbol{\mu}}_{\mathrm{BL}} = \mathbf{M}^{-1}\!\Bigl[(\tau\hat{\boldsymbol{\Sigma}})^{-1}\boldsymbol{\Pi} + \mathbf{P}^\top\boldsymbol{\Omega}^{-1}\mathbf{q}\Bigr]$$
+
+    $$\hat{\boldsymbol{\Sigma}}_{\mathrm{BL}} = \hat{\boldsymbol{\Sigma}} + \mathbf{M}^{-1}$$
+  </div>
+
+  <p>Il portafoglio finale è il massimo Sharpe calcolato su $(\hat{\boldsymbol{\mu}}_{\mathrm{BL}},\, \hat{\boldsymbol{\Sigma}}_{\mathrm{BL}})$. Il prior di equilibrio agisce come regolarizzatore: in assenza di views forti ($\boldsymbol{\Omega} \to \infty$) il portafoglio converge a $\mathbf{w}_{\mathrm{mkt}}$; con views certe ($\boldsymbol{\Omega} \to \mathbf{0}$) converge al massimo Sharpe classico calcolato su $\mathbf{q}$.</p>
+</section>
+
+<section id="opt-integer">
+  <h3>Allocazione intera con vincoli di budget</h3>
+  <p>Trade Republic richiede importi interi in euro. La funzione <code>allocate_integers()</code> implementa il <strong>metodo dei resti più grandi</strong> (Largest Remainder Method), che minimizza l'errore quadratico complessivo rispetto ai pesi target tra tutte le soluzioni intere sommanti a $B$.</p>
+
+  <ol class="steps">
+    <li>Sia $n_{\mathrm{att}}$ il numero di strumenti attivi ($w_i > 0$). Se $n_{\mathrm{att}} \cdot \mathrm{MIN} > B$, disattiva gli strumenti con peso minore finché il vincolo è soddisfatto.</li>
+    <li>Assegna $a_i = \mathrm{MIN}$ a ogni strumento attivo. Residuo: $B' = B - n_{\mathrm{att}} \cdot \mathrm{MIN}$.</li>
+    <li>Calcola le quote continue: $q_i = w_i/\sum_j w_j \cdot B'$. Assegna $a_i \mathrel{+}= \lfloor q_i \rfloor$, con cap $a_i \le \mathrm{MAX}$.</li>
+    <li>Distribuisce i euro rimanenti $r = B' - \sum_i \lfloor q_i \rfloor$ uno alla volta agli strumenti con il resto frazionario $q_i - \lfloor q_i \rfloor$ maggiore, rispettando MAX.</li>
+  </ol>
+
+  <div class="formula-block">
+    $$\text{errore}(\mathbf{a}) = \sum_{i=1}^N \left(\frac{a_i}{B} - w_i^*\right)^2 \longrightarrow \min$$
+  </div>
+
+  <table class="notation">
+    <thead><tr><th>Simbolo</th><th>Definizione</th><th>Default</th></tr></thead>
+    <tbody>
+      <tr><td>$B$</td><td>Budget settimanale totale in EUR</td><td>$17$</td></tr>
+      <tr><td>$\mathrm{MIN}$</td><td>Minimo EUR per strumento per ordine</td><td>$2$</td></tr>
+      <tr><td>$\mathrm{MAX}$</td><td>Massimo EUR per strumento per ordine</td><td>$11$</td></tr>
+      <tr><td>$a_i$</td><td>Importo intero assegnato allo strumento $i$ (output)</td><td>calcolato</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="opt-dip">
+  <h3>Regola Dip-Buying</h3>
+  <p>Implementa un meccanismo contrarian automatico ispirato al <em>value averaging</em> di Edleson (1991): quando uno strumento subisce una correzione superiore alla soglia $\theta$ in $L$ giorni, l'ordine viene aumentato di $\Delta$ euro.</p>
+
+  <div class="formula-block">
+    $$\mathrm{ret}_L(i) = \frac{P_{i,T}}{P_{i,T-L}} - 1$$
+
+    $$\mathrm{dip}(i) = \mathbf{1}\bigl[\mathrm{ret}_L(i) < \theta\bigr]$$
+
+    $$a_i^{\mathrm{final}} = \min\!\bigl(a_i^{\mathrm{base}} + \Delta \cdot \mathrm{dip}(i),\; \mathrm{MAX}\bigr)$$
+  </div>
+
+  <table class="notation">
+    <thead><tr><th>Simbolo</th><th>Definizione</th><th>Default</th></tr></thead>
+    <tbody>
+      <tr><td>$L$</td><td>Finestra di lookback in giorni calendario</td><td>$30$</td></tr>
+      <tr><td>$\theta$</td><td>Soglia di drawdown per attivare la regola</td><td>$-7\%$</td></tr>
+      <tr><td>$\Delta$</td><td>Euro extra da aggiungere all'ordine in caso di dip</td><td>$5$ EUR</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="opt-frontier">
+  <h3>Frontiera efficiente — simulazione Monte Carlo</h3>
+  <p>La frontiera viene approssimata campionando 5.000 portafogli dalla distribuzione di Dirichlet $\mathrm{Dir}(\mathbf{1}_N)$, che garantisce $w_i \ge 0$ e $\sum_i w_i = 1$ per costruzione:</p>
+
+  <div class="formula-block">
+    $$\mathbf{w}^{(s)} \sim \mathrm{Dir}(\mathbf{1}_N), \quad s = 1, \ldots, 5000$$
+    $$\mu_p^{(s)} = \mathbf{w}^{(s)\top}\hat{\boldsymbol{\mu}}, \qquad \sigma_p^{(s)} = \sqrt{\mathbf{w}^{(s)\top}\hat{\boldsymbol{\Sigma}}\,\mathbf{w}^{(s)}}$$
+  </div>
+
+  <p>Il bordo superiore sinistro della nuvola di punti approssima la frontiera efficiente vera. I portafogli ottimali calcolati analiticamente vengono sovrapposti come marcatori distinti per verificare visivamente la loro posizione relativa.</p>
+</section>
+
+<hr class="section">
+
+<!-- ═══════════════════════════════════════ RISKMANAGER ═══ -->
+<section id="risk-overview">
+  <div class="part-label">Notebook 2</div>
+  <h2>PAC RiskManager</h2>
+  <p>Il secondo notebook si concentra sulla misurazione e il monitoraggio del rischio. Mentre l'Optimizer risponde a <em>"dove investire"</em>, il RiskManager risponde a <em>"quanto posso perdere e in quali circostanze"</em>. Le metriche coprono dimensioni distinte: rischio di coda (VaR/CVaR), rischio di percorso (drawdown), rischio aggregato (volatilità rolling) e rischio di scenario (stress test).</p>
+</section>
+
+<section id="risk-notation">
+  <h3>Notazione</h3>
+  <table class="notation">
+    <thead><tr><th>Simbolo</th><th>Definizione</th><th>Dimensione</th></tr></thead>
+    <tbody>
+      <tr><td>$R_{p,t}$</td><td>Rendimento giornaliero di portafoglio al giorno $t$: $\mathbf{w}^\top\mathbf{R}_t$</td><td>scalare</td></tr>
+      <tr><td>$\mathbf{w}$</td><td>Pesi correnti del portafoglio derivati dai valori di mercato, $w_i = V_i/V_0$</td><td>$N \times 1$</td></tr>
+      <tr><td>$V_0$</td><td>Valore totale corrente del portafoglio in EUR</td><td>scalare</td></tr>
+      <tr><td>$V_i$</td><td>Valore corrente dello strumento $i$ in EUR</td><td>scalare</td></tr>
+      <tr><td>$\alpha$</td><td>Livello di confidenza per VaR/CVaR</td><td>scalare $\in(0,1)$</td></tr>
+      <tr><td>$\mathrm{VaR}_\alpha$</td><td>Value at Risk al livello $\alpha$, espresso come perdita positiva</td><td>scalare</td></tr>
+      <tr><td>$\mathrm{CVaR}_\alpha$</td><td>Conditional VaR / Expected Shortfall al livello $\alpha$</td><td>scalare</td></tr>
+      <tr><td>$\mathrm{NAV}_t$</td><td>Valore cumulato normalizzato: $\prod_{s=1}^t(1+R_{p,s})$</td><td>scalare</td></tr>
+      <tr><td>$\hat{\sigma}_p^d$</td><td>Deviazione standard campionaria dei rendimenti giornalieri di portafoglio</td><td>scalare</td></tr>
+      <tr><td>$\sigma^*$</td><td>Volatilità target annualizzata</td><td>scalare</td></tr>
+      <tr><td>$f$</td><td>Scaling factor della volatilità: $f = \sigma^*/\hat{\sigma}_p$</td><td>scalare</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="risk-var">
+  <h3>Value at Risk storico</h3>
+  <p>Il VaR al livello $\alpha$ risponde alla domanda: <em>qual è la perdita massima che il portafoglio non supererà con probabilità $\alpha$ in un giorno?</em></p>
+
+  <h4>Rendimenti di portafoglio</h4>
+  <div class="formula-block">
+    $$R_{p,t} = \sum_{i=1}^N w_i R_{i,t} = \mathbf{w}^\top \mathbf{R}_t$$
+  </div>
+  <p>Si noti che $\mathbf{w}$ sono i pesi correnti derivati dai valori di mercato, non i pesi ottimali dell'Optimizer. Questo è il portafoglio <em>com'è oggi</em>, non come dovrebbe essere.</p>
+
+  <h4>VaR storico (non parametrico)</h4>
+  <div class="formula-block">
+    $$\mathrm{VaR}_\alpha^{\mathrm{hist}} = -Q_{1-\alpha}\!\left(\{R_{p,t}\}_{t=1}^T\right)$$
+  </div>
+  <p>$Q_{1-\alpha}$ è il quantile empirico di ordine $1-\alpha$ della distribuzione storica. Per $\alpha = 0.95$, $\mathrm{VaR}_{0.95}$ è il 5° percentile dei rendimenti, cambiato di segno per esprimerlo come perdita positiva.</p>
+
+  <p>Il VaR storico non fa ipotesi sulla distribuzione ed è robusto a fat tails e asimmetria. Soffre però di <em>backward-looking bias</em>: se il periodo storico non include eventi estremi rari, il VaR sottostima il rischio reale.</p>
+</section>
+
+<section id="risk-param">
+  <h3>VaR parametrico (Gaussiano)</h3>
+  <p>Il VaR parametrico assume $R_{p,t} \sim \mathcal{N}(\hat{\mu}_p^d,\, \hat{\sigma}_p^{d\,2})$, consentendo una formula chiusa:</p>
+
+  <div class="formula-block">
+    $$\mathrm{VaR}_\alpha^{\mathrm{param}} = -\!\left(\hat{\mu}_p^d + z_{1-\alpha}\,\hat{\sigma}_p^d\right)$$
+  </div>
+
+  <table class="notation">
+    <thead><tr><th>Simbolo</th><th>Definizione</th></tr></thead>
+    <tbody>
+      <tr><td>$\hat{\mu}_p^d$</td><td>Media campionaria dei rendimenti giornalieri di portafoglio</td></tr>
+      <tr><td>$\hat{\sigma}_p^d$</td><td>Deviazione standard campionaria dei rendimenti giornalieri</td></tr>
+      <tr><td>$z_{1-\alpha}$</td><td>Quantile della $\mathcal{N}(0,1)$ all'ordine $1-\alpha$; per $\alpha=0.95$: $z_{0.05} = \Phi^{-1}(0.05) \approx -1.645$</td></tr>
+    </tbody>
+  </table>
+
+  <p>Il confronto tra VaR storico e parametrico fornisce un'indicazione qualitativa della non-normalità: se $\mathrm{VaR}^{\mathrm{hist}} \gg \mathrm{VaR}^{\mathrm{param}}$, le code della distribuzione sono più pesanti della normale (fat tails). Per le criptovalute la kurtosi in eccesso supera tipicamente 5–10, contro 0 della normale.</p>
+</section>
+
+<section id="risk-cvar">
+  <h3>CVaR / Expected Shortfall</h3>
+  <p>Il CVaR descrive la distribuzione delle perdite <em>oltre</em> la soglia del VaR: è il valore atteso delle perdite condizionatamente al superamento del VaR.</p>
+
+  <div class="formula-block">
+    $$\mathrm{CVaR}_\alpha = -\,\mathbb{E}\!\left[R_p \;\middle|\; R_p \le -\mathrm{VaR}_\alpha\right] = -\frac{1}{1-\alpha}\int_{-\infty}^{-\mathrm{VaR}_\alpha} r\, f(r)\, dr$$
+  </div>
+
+  <p>Nell'implementazione storica:</p>
+
+  <div class="formula-block">
+    $$\mathrm{CVaR}_\alpha^{\mathrm{hist}} = -\frac{1}{|\mathcal{T}_\alpha|}\sum_{t \in \mathcal{T}_\alpha} R_{p,t} \qquad \text{dove}\;\; \mathcal{T}_\alpha = \bigl\{t : R_{p,t} \le -\mathrm{VaR}_\alpha^{\mathrm{hist}}\bigr\}$$
+  </div>
+
+  <h4>Coerenza come misura di rischio</h4>
+  <p>Il CVaR è una misura di rischio <strong>coerente</strong> (Artzner et al., 1999), cioè soddisfa quattro assiomi:</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Assioma</th><th>Definizione formale</th><th>Interpretazione economica</th></tr></thead>
+      <tbody>
+        <tr><td>Traslazione-invarianza</td><td>$\rho(X + c) = \rho(X) - c$</td><td>Aggiungere $c$ EUR certi riduce il rischio di $c$</td></tr>
+        <tr><td>Monotonia</td><td>$X \ge Y \Rightarrow \rho(X) \le \rho(Y)$</td><td>Un portafoglio domina un altro in ogni stato → rischio minore</td></tr>
+        <tr><td>Omogeneità positiva</td><td>$\rho(\lambda X) = \lambda\rho(X),\;\lambda>0$</td><td>Il rischio scala linearmente con la dimensione</td></tr>
+        <tr><td>Sub-additività</td><td>$\rho(X+Y) \le \rho(X) + \rho(Y)$</td><td>La diversificazione non può aumentare il rischio</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Il VaR <em>non</em> soddisfa la sub-additività: esistono portafogli per cui $\mathrm{VaR}(X+Y) > \mathrm{VaR}(X) + \mathrm{VaR}(Y)$, penalizzando la diversificazione. Questo rende il CVaR preferibile per ottimizzazioni che minimizzano il rischio.</p>
+
+  <div class="pull">
+    "Il CVaR risponde alla domanda che il VaR ignora: quando le cose vanno davvero male, quanto male possono andare?"
+  </div>
+</section>
+
+<section id="risk-backt">
+  <h3>Backtesting del VaR</h3>
+  <p>Non implementato nei notebook ma fondamentale in produzione. Il VaR a livello $\alpha$ prevede che le perdite lo superino con frequenza $1-\alpha$. Il test di Kupiec (1995) verifica se il numero di <em>eccezioni</em> osservate è statisticamente compatibile con la frequenza attesa.</p>
+
+  <div class="formula-block">
+    $$n_{\mathrm{exc}} = \#\bigl\{t : R_{p,t} < -\mathrm{VaR}_\alpha\bigr\}, \qquad \hat{p} = n_{\mathrm{exc}} / T$$
+
+    $$\mathrm{LR}_{\mathrm{uc}} = -2\ln\frac{(1-\alpha)^{n_{\mathrm{exc}}}\,\alpha^{T-n_{\mathrm{exc}}}}{\hat{p}^{n_{\mathrm{exc}}}(1-\hat{p})^{T-n_{\mathrm{exc}}}} \;\sim\; \chi^2_1$$
+  </div>
+
+  <p>Si rifiuta il modello se $\mathrm{LR}_{\mathrm{uc}} > \chi^2_{1,\,0.95} \approx 3.84$. Con $\alpha = 0.95$ e $T = 756$ giorni (3 anni), ci si attende circa $38$ eccezioni. Un numero significativamente diverso indica un VaR mal specificato — troppo conservativo o troppo ottimista.</p>
+</section>
+
+<section id="risk-mdd">
+  <h3>Maximum Drawdown</h3>
+  <p>Il Maximum Drawdown misura la perdita massima dal picco al minimo successivo: rappresenta la perdita che si sarebbe subita comprando al massimo e liquidando al minimo.</p>
+
+  <div class="formula-block">
+    $$\mathrm{NAV}_t = \prod_{s=1}^{t}(1 + R_{p,s})$$
+
+    $$\mathrm{DD}_t = \frac{\mathrm{NAV}_t - \max_{s \le t}\,\mathrm{NAV}_s}{\max_{s \le t}\,\mathrm{NAV}_s} \;\le\; 0$$
+
+    $$\mathrm{MDD} = \min_{t \in [1,T]}\,\mathrm{DD}_t$$
+  </div>
+
+  <table class="notation">
+    <thead><tr><th>Simbolo</th><th>Definizione</th></tr></thead>
+    <tbody>
+      <tr><td>$\mathrm{NAV}_t$</td><td>Valore netto cumulato del portafoglio, normalizzato a 1 all'inizio del campione</td></tr>
+      <tr><td>$\max_{s \le t}\mathrm{NAV}_s$</td><td>Picco storico (running maximum) al tempo $t$</td></tr>
+      <tr><td>$\mathrm{DD}_t$</td><td>Drawdown corrente: perdita percentuale dal picco più recente</td></tr>
+      <tr><td>$\mathrm{MDD}$</td><td>Valore più negativo di $\mathrm{DD}_t$ sull'intero campione</td></tr>
+      <tr><td>$t^*_{\mathrm{peak}}$</td><td>Data del picco: $\arg\max_{s \le t^*_{\mathrm{trough}}} \mathrm{NAV}_s$</td></tr>
+      <tr><td>$t^*_{\mathrm{trough}}$</td><td>Data del minimo: $\arg\min_t \mathrm{DD}_t$</td></tr>
+    </tbody>
+  </table>
+
+  <p>Per un PAC, il drawdown sui prezzi di mercato sovrastima la perdita effettiva dell'investitore: i nuovi acquisti periodici durante il ribasso abbassano il prezzo medio di carico, riducendo il break-even rispetto al picco storico.</p>
+</section>
+
+<section id="risk-vol">
+  <h3>Volatility Targeting e Scaling Factor</h3>
+  <p>La tecnica di Volatility Targeting (Hallerbach, 2012; Harvey et al., 2018) mantiene la volatilità realizzata del portafoglio vicina al livello target $\sigma^*$ indicando di quanto scalare l'esposizione.</p>
+
+  <div class="formula-block">
+    $$\hat{\sigma}_p = \hat{\sigma}_p^d \cdot \sqrt{252} \qquad \text{(volatilità giornaliera annualizzata)}$$
+
+    $$f = \frac{\sigma^*}{\hat{\sigma}_p}, \qquad f \in [0.5,\; 2.0]$$
+  </div>
+
+  <table class="notation">
+    <thead><tr><th>Simbolo</th><th>Definizione</th><th>Default</th></tr></thead>
+    <tbody>
+      <tr><td>$\hat{\sigma}_p^d$</td><td>Deviazione standard campionaria dei rendimenti giornalieri su tutto il campione</td><td>calcolata</td></tr>
+      <tr><td>$\sigma^*$</td><td>Volatilità annualizzata target</td><td>$10\%$</td></tr>
+      <tr><td>$f$</td><td>Fattore di scaling: $f>1$ suggerisce di aumentare l'esposizione, $f<1$ di ridurla</td><td>calcolato</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Volatilità rolling</h4>
+  <div class="formula-block">
+    $$\hat{\sigma}_{p,\tau}^{\mathrm{roll}}(t) = \sqrt{\frac{1}{\tau-1}\sum_{s=t-\tau+1}^{t}\bigl(R_{p,s} - \bar{R}_{p,\tau}\bigr)^2} \cdot \sqrt{252} \qquad \tau \in \{21,\; 63,\; 252\}$$
+  </div>
+
+  <p>La finestra di 21 giorni cattura variazioni di breve termine; quella di 252 giorni fornisce la stima più stabile per confrontarsi con il target di lungo periodo.</p>
+</section>
+
+<section id="risk-rc">
+  <h3>Contribuzione al rischio per strumento</h3>
+  <p>La decomposizione del rischio per strumento identifica quali asset dominano il profilo di rischio. Partendo dalla varianza giornaliera $\sigma_p^{d\,2} = \mathbf{w}^\top\hat{\boldsymbol{\Sigma}}^d\mathbf{w}$:</p>
+
+  <div class="formula-block">
+    $$\mathrm{MRC}_i = \frac{\partial \sigma_p^d}{\partial w_i} = \frac{(\hat{\boldsymbol{\Sigma}}^d\mathbf{w})_i}{\sigma_p^d}$$
+
+    $$\mathrm{RC}_i = w_i \cdot \mathrm{MRC}_i = \frac{w_i\,(\hat{\boldsymbol{\Sigma}}^d\mathbf{w})_i}{\sigma_p^d}$$
+
+    $$\mathrm{RC}_i^{\%} = \frac{w_i\,(\hat{\boldsymbol{\Sigma}}^d\mathbf{w})_i}{\sigma_p^{d\,2}} \times 100$$
+  </div>
+
+  <table class="notation">
+    <thead><tr><th>Simbolo</th><th>Definizione</th></tr></thead>
+    <tbody>
+      <tr><td>$\hat{\boldsymbol{\Sigma}}^d$</td><td>Matrice di covarianza dei rendimenti giornalieri (non annualizzata)</td></tr>
+      <tr><td>$\mathrm{MRC}_i$</td><td>Contribuzione marginale al rischio: variazione di $\sigma_p^d$ per un'unità di incremento di $w_i$</td></tr>
+      <tr><td>$\mathrm{RC}_i$</td><td>Contribuzione assoluta: quota di $\sigma_p^d$ attribuibile all'asset $i$, con $\sum_i\mathrm{RC}_i = \sigma_p^d$</td></tr>
+      <tr><td>$\mathrm{RC}_i^{\%}$</td><td>Contribuzione percentuale alla varianza totale</td></tr>
+    </tbody>
+  </table>
+
+  <p>Uno strumento con peso elevato ma bassa correlazione con gli altri (es. oro in un portafoglio azionario) può avere $\mathrm{RC}_i^{\%}$ sorprendentemente bassa: è questa la ragione per cui l'oro è un efficace diversificatore anche con pesi contenuti.</p>
+</section>
+
+<section id="risk-stress">
+  <h3>Stress Testing per scenari storici</h3>
+  <p>Lo stress testing applica shock percentuali predefiniti al valore corrente di ciascuno strumento, simulando l'impatto di crisi storiche note sul portafoglio <em>attuale</em>.</p>
+
+  <div class="formula-block">
+    $$V_i^{\mathrm{shocked}} = V_i \cdot (1 + s_i^{(k)}) \qquad s_i^{(k)} \in \mathbb{R} \text{ (shock per lo strumento } i \text{ nello scenario } k \text{)}$$
+
+    $$V_{\mathrm{tot}}^{(k)} = \sum_{i=1}^N V_i^{\mathrm{shocked}}$$
+
+    $$\mathrm{Loss}^{(k)}\% = \frac{V_{\mathrm{tot}}^{(k)} - V_0}{V_0} \times 100, \qquad \mathrm{Loss}^{(k)}_{\mathrm{EUR}} = V_{\mathrm{tot}}^{(k)} - V_0$$
+  </div>
+
+  <table class="notation">
+    <thead><tr><th>Simbolo</th><th>Definizione</th></tr></thead>
+    <tbody>
+      <tr><td>$s_i^{(k)}$</td><td>Shock percentuale dello strumento $i$ nello scenario $k$ (es. $-0.34$ per SP500 nel Covid crash)</td></tr>
+      <tr><td>$V_0$</td><td>Valore totale del portafoglio prima dello shock</td></tr>
+      <tr><td>$V_i$</td><td>Valore corrente dello strumento $i$ prima dello shock</td></tr>
+    </tbody>
+  </table>
+
+  <p>Gli shock sono dizionari Python <code>{label: shock}</code>. Gli strumenti non citati in uno scenario ricevono $s_i = 0$, permettendo di aggiungere scenari specifici per criptovalute senza modificare quelli per i mercati tradizionali.</p>
+
+  <div class="callout warn">
+    <strong>Limitazioni strutturali</strong>
+    Gli shock sono applicati come variazioni istantanee e indipendenti, ignorando (1) la <em>path-dependency</em> e (2) la variazione dinamica delle correlazioni durante le crisi (<em>correlation breakdown</em>): nelle crisi reali le correlazioni tra asset rischiosi tendono a salire bruscamente verso 1, amplificando le perdite rispetto alle stime con correlazioni normali.
+  </div>
+</section>
+
+<hr class="section">
+
+<!-- ═══════════════════════════════════════ APPENDICI ═══ -->
+<section id="appendix-data">
+  <div class="part-label">Appendice A</div>
+  <h2>Struttura del file Excel</h2>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Foglio</th><th>Colonne</th><th>Descrizione</th></tr></thead>
+      <tbody>
+        <tr><td>Config</td><td>A: Label · B: Nome · C: Ticker · D: Valuta · E: Asset class · F: Note</td><td>Lista strumenti e parametri budget</td></tr>
+        <tr><td>Data</td><td>A: Label · B: Date · C: Price (EUR) · D: Units · E: Invested (EUR)</td><td>Storico acquisti, una riga per ordine</td></tr>
+        <tr><td>Results</td><td>Variabile (scritto dai notebook)</td><td>Output di performance e rischio</td></tr>
+        <tr><td>README</td><td>—</td><td>Istruzioni d'uso in linguaggio naturale</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Aggiungere un nuovo strumento</h3>
+  <p>Aprire il foglio <em>Config</em> e aggiungere una riga con: Label univoco (es. <code>NVDA</code>), nome per esteso, ticker Yahoo Finance valido, valuta, tipo di asset. Salvare il file. Al successivo avvio di entrambi i notebook, lo strumento viene rilevato e incluso automaticamente in tutti i calcoli.</p>
+  <div class="callout note">
+    <strong>Ticker non in EUR</strong>
+    Se il ticker quota in valuta diversa dall'EUR (es. <code>EGLN.L</code> in GBX), il prezzo inserito nel foglio Data deve essere già convertito in EUR. Per EGLN.L: dividere per 100 (da pence a sterline GBP) e per il tasso EUR/GBP del giorno di acquisto.
+  </div>
+</section>
+
+<section id="appendix-limits">
+  <div class="part-label">Appendice B</div>
+  <h2>Limiti e cautele metodologiche</h2>
+  <dl>
+    <dt>Errore di stima del rendimento atteso</dt>
+    <dd>$\hat{\boldsymbol{\mu}}$ stimato su dati storici è un segnale molto rumoroso del rendimento futuro. Merton (1980) dimostra che il rapporto segnale-rumore di $\hat{\mu}_i$ è dell'ordine di $\sqrt{T}/\hat{\sigma}_i$, richiedendo decenni di dati per stime affidabili. Per questo i modelli che non usano $\hat{\boldsymbol{\mu}}$ (Min Vol, Risk Parity) tendono a performare meglio out-of-sample rispetto al Max Sharpe.</dd>
+    <dt>Condizionamento della matrice di covarianza</dt>
+    <dd>Con $N$ strumenti e $T \approx 104$ osservazioni settimanali, $\hat{\boldsymbol{\Sigma}}$ è mal condizionata se $N$ è vicino a $T$. Lo stimatore di Ledoit-Wolf (2004) applica shrinkage verso la matrice identità scalata: $\hat{\boldsymbol{\Sigma}}_{\mathrm{LW}} = (1-\alpha)\hat{\boldsymbol{\Sigma}} + \alpha\,\bar{\sigma}^2 I$, riducendo la varianza di stima a costo di un bias controllato.</dd>
+    <dt>Ipotesi di stazionarietà</dt>
+    <dd>Tutti i modelli assumono distribuzione stazionaria dei rendimenti. I mercati finanziari presentano regime-switching, salti e cambiamenti strutturali. Un lookback di 2 anni è un compromesso: abbastanza lungo per stimare $\hat{\boldsymbol{\Sigma}}$, abbastanza corto da essere localmente stazionario.</dd>
+    <dt>Criptovalute: non-normalità estrema</dt>
+    <dd>BTC e ETH presentano kurtosi in eccesso tipicamente &gt; 5–10 e asimmetria negativa pronunciata. Lo Sharpe ratio e il VaR parametrico sottostimano significativamente il rischio reale. Si raccomanda di affiancare sempre VaR storico e CVaR.</dd>
+    <dt>Rischio di cambio non modellato</dt>
+    <dd>Gli ETF in valuta estera (CSSPX.MI in USD, EGLN.L in GBX) incorporano rischio di cambio non separato nel modello. Una parte della performance e del rischio deriva dai movimenti EUR/USD e EUR/GBP.</dd>
+    <dt>Costi di transazione</dt>
+    <dd>L'analisi assume costi nulli. Trade Republic applica 1 EUR per ordine: su un ordine da 17 EUR è circa il 6%, non trascurabile per modelli che generano turnover elevato.</dd>
+  </dl>
+</section>
+
+<section id="appendix-refs">
+  <div class="part-label">Appendice C</div>
+  <h2>Riferimenti bibliografici</h2>
+  <ol class="refs">
+    <li>Markowitz, H. (1952). Portfolio Selection. <em>The Journal of Finance</em>, 7(1), 77–91.</li>
+    <li>Sharpe, W. F. (1966). Mutual Fund Performance. <em>The Journal of Business</em>, 39(1), 119–138.</li>
+    <li>Tobin, J. (1958). Liquidity Preference as Behavior Towards Risk. <em>The Review of Economic Studies</em>, 25(2), 65–86.</li>
+    <li>Merton, R. C. (1980). On Estimating the Expected Return on the Market. <em>Journal of Financial Economics</em>, 8(4), 323–361.</li>
+    <li>Best, M. J., &amp; Grauer, R. R. (1991). On the Sensitivity of Mean-Variance-Efficient Portfolios to Changes in Asset Means. <em>The Review of Financial Studies</em>, 4(2), 315–342.</li>
+    <li>Black, F., &amp; Litterman, R. (1992). Global Portfolio Optimization. <em>Financial Analysts Journal</em>, 48(5), 28–43.</li>
+    <li>Artzner, P., Delbaen, F., Eber, J.-M., &amp; Heath, D. (1999). Coherent Measures of Risk. <em>Mathematical Finance</em>, 9(3), 203–228.</li>
+    <li>Jegadeesh, N., &amp; Titman, S. (1993). Returns to Buying Winners and Selling Losers. <em>The Journal of Finance</em>, 48(1), 65–91.</li>
+    <li>Kupiec, P. H. (1995). Techniques for Verifying the Accuracy of Risk Measurement Models. <em>Journal of Derivatives</em>, 3(2), 73–84.</li>
+    <li>Maillard, S., Roncalli, T., &amp; Teïletche, J. (2010). The Properties of Equally Weighted Risk Contributions Portfolios. <em>Journal of Portfolio Management</em>, 36(4), 60–70.</li>
+    <li>Ledoit, O., &amp; Wolf, M. (2004). A Well-Conditioned Estimator for Large-Dimensional Covariance Matrices. <em>Journal of Multivariate Analysis</em>, 88(2), 365–411.</li>
+    <li>Moskowitz, T. J., Ooi, Y. H., &amp; Pedersen, L. H. (2012). Time Series Momentum. <em>Journal of Financial Economics</em>, 104(2), 228–250.</li>
+    <li>Roncalli, T. (2013). <em>Introduction to Risk Parity and Budgeting</em>. CRC Press.</li>
+    <li>Harvey, C. R., Hoyle, E., Rattray, S., &amp; van Hemert, O. (2018). The Impact of Volatility Targeting. <em>Journal of Portfolio Management</em>, 45(1), 14–33.</li>
+    <li>Hallerbach, W. G. (2012). A Proof of the Optimality of Volatility Weighting Over Time. <em>Journal of Investment Strategies</em>, 1(4), 87–99.</li>
+    <li>Edleson, M. E. (1991). <em>Value Averaging: The Safe and Easy Strategy for Higher Investment Returns</em>. International Publishing.</li>
+  </ol>
+</section>
+
+</main>
+</div>
+
+<script>
+const sections = document.querySelectorAll('section[id], div.cover[id]');
+const links    = document.querySelectorAll('nav.sidebar a[href^="#"]');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const a = document.querySelector(`nav.sidebar a[href="#${e.target.id}"]`);
+      if (a) a.classList.add('active');
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
