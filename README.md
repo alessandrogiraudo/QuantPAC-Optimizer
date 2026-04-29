@@ -1,4 +1,4 @@
-# QuantPAC 📈
+# QuantPAC 
 *A Quantitative Framework for Capital Accumulation Plans*
 
 ![Python Version](https://img.shields.io/badge/python-3.10%2B-blue)
@@ -9,7 +9,7 @@ QuantPAC is a Python framework for the optimization of capital accumulation plan
 
 ---
 
-## 🏗️ System Architecture
+## System Architecture
 
 The project is built around two independent but interconnected Jupyter notebooks sharing a single data source. The single-file design ensures that adding a new instrument automatically propagates to both notebooks without code changes.
 
@@ -25,7 +25,7 @@ The project is built around two independent but interconnected Jupyter notebooks
 
 ---
 
-## 🧠 Notebook 1: The Optimizer
+## Notebook 1: The Optimizer
 
 The Optimizer calculates the optimal capital allocation for the next trading session based on five distinct quantitative models:
 
@@ -45,7 +45,7 @@ The optimal continuous weights are translated into exact monetary amounts (EUR) 
 
 ---
 
-## 🛡️ Notebook 2: The Risk Manager
+## Notebook 2: The Risk Manager
 
 While the Optimizer answers *"where to invest"*, the Risk Manager answers *"how much can I lose, and under what circumstances?"*
 
@@ -63,7 +63,7 @@ $$\text{RC}_i = w_i \cdot \frac{\partial \sigma_p}{\partial w_i} = \frac{w_i\,(\
 
 ---
 
-## ⚠️ Methodological Limits & Disclaimers
+## Methodological Limits & Disclaimers
 
 - **Non-Normality of Crypto Assets:** BTC and ETH exhibit extreme excess kurtosis (> 5–10) and negative skewness. Parametric VaR significantly underestimates real risk for these assets.
 - **Stationarity Assumption:** Financial markets exhibit regime-switching and structural breaks. A 2-year lookback is used as a compromise for local stationarity.
