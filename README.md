@@ -5,7 +5,7 @@
 ![Dependencies](https://img.shields.io/badge/dependencies-yfinance%20%7C%20scipy%20%7C%20openpyxl-lightgrey)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-QuantPAC is a Python framework for the optimization of capital accumulation plans. It integrates Markowitz, Risk Parity, and Black-Litterman models with Momentum and Trend Following analysis. The system automates data downloads from Yahoo Finance, calculates risk metrics, and translates optimal weights into monetary amounts for real-world execution.
+QuantPAC is a Python framework for the optimization of capital accumulation plans. It integrates Markowitz, Risk Parity models with Momentum and Trend Following analysis. The system automates data downloads from Yahoo Finance, calculates risk metrics, and translates optimal weights into monetary amounts for real-world execution.
 
 ---
 
