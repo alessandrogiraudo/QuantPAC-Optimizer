@@ -9,13 +9,32 @@ QuantPAC is a Python framework for the optimization of capital accumulation plan
 
 ---
 
+## Quick Start
+
+Requires Python 3.10+ and a **Trade Republic** CSV export with the full history.
+
+```bash
+pip install -r requirements.txt jupyter
+python Scripts/converti_banca.py    # first run: creates privato/
+# copy the bank CSV into privato/, then run it again and answer the questions
+python Scripts/converti_banca.py
+```
+
+Then open the notebooks **inside `privato/`** and run all cells. `privato/` is ignored by Git: your data never leaves your machine through the repository. Do not run the notebooks in `Scripts/` with real data.
+
+- Change your settings: `python Scripts/converti_banca.py --configura`
+- Get an updated notebook after `git pull`: rename or delete the copy in `privato/` and run the script again.
+
+---
+
 ## System Architecture
 
 The project is built around two independent but interconnected Jupyter notebooks sharing a single data source. The single-file design ensures that adding a new instrument automatically propagates to both notebooks without code changes.
 
 | Component | File | Core Function |
 | :--- | :--- | :--- |
-| **Data & Config** | `Idea_template.xlsx` | Purchase history, instrument list, budget parameters |
+| **Data & Config** | `privato/Idea.xlsx` (layout: `data/Idea_template.xlsx`) | Purchase history, instrument list, budget parameters |
+| **Converter** | `Scripts/converti_banca.py` | Bank export (CSV) to Excel |
 | **Optimizer** | `QuantPAC_Optimizer.ipynb` | Portfolio optimization and weekly order recommendation |
 | **RiskManager** | `PAC_RiskManager.ipynb` | Advanced risk analytics (VaR, Drawdown, Stress Testing) |
 
@@ -27,27 +46,24 @@ The project is built around two independent but interconnected Jupyter notebooks
 
 ## Notebook 1: The Optimizer
 
-The Optimizer calculates the optimal capital allocation for the next trading session based on five distinct quantitative models:
+The Optimizer calculates the optimal capital allocation for the next trading session based on five quantitative models:
 
-1. **Maximum Sharpe Ratio** (Markowitz, 1952)
-2. **Minimum Volatility**
-3. **Risk Parity** (Equal Risk Contribution)
-4. **Momentum & Trend Following**
-5. **Black-Litterman Model** (1990)
+1. **Equal Weight**
+2. **Maximum Sharpe Ratio** (Markowitz, 1952)
+3. **Minimum Volatility**
+4. **Risk Parity** (Equal Risk Contribution)
+5. **Momentum**
 
-### The Black-Litterman Edge
-To overcome the extreme sensitivity of the Markowitz model to expected return estimates ($\hat{\boldsymbol{\mu}}$), the framework implements Bayesian updating. It combines market equilibrium priors with subjective investor views:
-
-$$\hat{\boldsymbol{\mu}}_{\mathrm{BL}} = \mathbf{M}^{-1}\!\Bigl[(\tau\hat{\boldsymbol{\Sigma}})^{-1}\boldsymbol{\Pi} + \mathbf{P}^\top\boldsymbol{\Omega}^{-1}\mathbf{q}\Bigr]$$
+The weekly order uses **Risk Parity**, gradually shifting to Minimum Volatility over the last 5 years of a 30-year plan. Metrics use 2 years of weekly data.
 
 ### Integer Allocation & Dip-Buying
-The optimal continuous weights are translated into exact monetary amounts (EUR) using the **Largest Remainder Method** to respect broker constraints. An automated contrarian rule (*Value Averaging*) automatically increases the investment amount if an asset experiences a significant drawdown.
+The optimal continuous weights are translated into exact monetary amounts (EUR) using the **Largest Remainder Method** to respect broker constraints. An automated contrarian rule (**Dip-Buying**) adds a fixed extra amount when an instrument's return over the last *L* calendar days falls below the threshold set in `Config` (default: -7% over 30 days), up to the per-instrument maximum.
 
 ---
 
 ## Notebook 2: The Risk Manager
 
-While the Optimizer answers *"where to invest"*, the Risk Manager answers *"how much can I lose, and under what circumstances?"*
+While the Optimizer answers *"where to invest"*, the Risk Manager answers *"how much can I lose, and under what circumstances?"* It uses 3 years of history.
 
 - **Value at Risk (VaR):** Historical and Parametric calculation.
 - **Conditional VaR (CVaR):** Expected shortfall for coherent risk measurement.
@@ -66,5 +82,5 @@ $$\text{RC}_i = w_i \cdot \frac{\partial \sigma_p}{\partial w_i} = \frac{w_i\,(\
 ## Methodological Limits & Disclaimers
 
 - **Non-Normality of Crypto Assets:** BTC and ETH exhibit extreme excess kurtosis (> 5–10) and negative skewness. Parametric VaR significantly underestimates real risk for these assets.
-- **Stationarity Assumption:** Financial markets exhibit regime-switching and structural breaks. A 2-year lookback is used as a compromise for local stationarity.
+- **Stationarity Assumption:** Financial markets exhibit regime-switching and structural breaks. A 2-year lookback (Optimizer; 3 years in the Risk Manager) is used as a compromise for local stationarity.
 - **Estimation Error:** Historical expected returns $\hat{\boldsymbol{\mu}}$ are a noisy signal for future returns. Models ignoring $\hat{\boldsymbol{\mu}}$ (like Minimum Volatility and Risk Parity) often perform better out-of-sample.

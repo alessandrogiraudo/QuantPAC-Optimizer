@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Converte l'export Trade Republic nell'Excel di QuantPAC. I dati restano in privato/.
 
     python Scripts/converti_banca.py               # al primo avvio chiede le impostazioni
@@ -27,6 +26,7 @@ QUESTIONS = [
     ("B16", "Investimento settimanale in EUR", 18, False),
     ("B17", "Minimo per strumento in EUR", 2, False),
     ("B18", "Massimo per strumento in EUR", 11, False),
+    ("B19", "Calo in % che attiva l'extra (es. 7)", 7, False),
     ("B20", "Extra in EUR quando c'e' un ribasso (dip)", 5, False),
     ("B21", "Giorni osservati per rilevare il ribasso", 30, False),
     ("B27", "Tasso lordo annuo sulla liquidita', in %", 2, True),
@@ -370,6 +370,8 @@ def ask_settings(current):
         values = {}
         for cell, question, default, percent in QUESTIONS:
             old = current.get(cell)
+            if cell == "B19" and isinstance(old, (int, float)):   # in Config e' negativo
+                old = abs(old) * (100 if abs(old) < 1 else 1)
             if isinstance(old, (int, float)):
                 default = round(old * 100, 4) if percent else old
             while True:
@@ -380,7 +382,7 @@ def ask_settings(current):
                 if v is not None and v >= 0 and (not percent or v <= 100) and (percent or v == int(v)):
                     break
                 print("    Valore non valido" + ("" if percent else ": serve un numero intero"))
-            values[cell] = v / 100 if percent else int(v)
+            values[cell] = v / 100 if percent else -int(v) if cell == "B19" else int(v)
         if 0 < values["B17"] <= values["B18"] and values["B17"] <= values["B16"] and values["B21"] > 1:
             return values
         print("  Incoerente: serve 0 < minimo <= massimo, minimo <= investimento, giorni > 1. Riprova.")
