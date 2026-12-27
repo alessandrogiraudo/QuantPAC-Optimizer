@@ -167,7 +167,6 @@ code {
   <a href="#opt-minvol">Modello 2 — Min Volatility</a>
   <a href="#opt-rp">Modello 3 — Risk Parity</a>
   <a href="#opt-momentum">Modello 4 — Momentum</a>
-  <a href="#opt-bl">Modello 5 — Black-Litterman</a>
   <a href="#opt-integer">Allocazione intera</a>
   <a href="#opt-dip">Regola Dip-Buying</a>
   <a href="#opt-frontier">Frontiera efficiente</a>
@@ -207,12 +206,12 @@ code {
 <section id="intro">
   <div class="part-label">Introduzione</div>
   <h2>Architettura del sistema</h2>
-  <p>Il progetto è composto da due notebook Jupyter indipendenti ma interconnessi, che condividono un unico file sorgente (<code>Idea_template.xlsx</code>). Il design a file unico garantisce che qualsiasi aggiunta di strumenti — un nuovo ETF, un ETC, una criptovaluta — si propaghi automaticamente a entrambi i notebook senza modifiche al codice.</p>
+  <p>Il progetto è composto da due notebook Jupyter indipendenti ma interconnessi, che condividono un unico file sorgente (<code>privato/Idea.xlsx</code>, generato da <code>Scripts/converti_banca.py</code> a partire dall'export Trade Republic). Il design a file unico garantisce che qualsiasi aggiunta di strumenti — un nuovo ETF, un ETC, una criptovaluta — si propaghi automaticamente a entrambi i notebook senza modifiche al codice.</p>
   <div class="tbl-wrap">
     <table>
       <thead><tr><th>Componente</th><th>File</th><th>Funzione principale</th></tr></thead>
       <tbody>
-        <tr><td>Dati e configurazione</td><td>Idea_template.xlsx</td><td>Storico acquisti, lista strumenti, parametri budget</td></tr>
+        <tr><td>Dati e configurazione</td><td>privato/Idea.xlsx</td><td>Storico acquisti, lista strumenti, parametri budget</td></tr>
         <tr><td>Optimizer</td><td>QuantPAC_Optimizer.ipynb</td><td>Ottimizzazione portafoglio, raccomandazione ordine settimanale</td></tr>
         <tr><td>RiskManager</td><td>PAC_RiskManager.ipynb</td><td>Analisi del rischio: VaR, drawdown, stress testing</td></tr>
       </tbody>
@@ -233,6 +232,8 @@ code {
     <strong>Attenzione operativa</strong>
     Il file Excel deve essere <em>chiuso</em> in Excel o LibreOffice prima di eseguire la cella di scrittura. Un file aperto da un'altra applicazione mantiene un lock esclusivo sul filesystem; <code>openpyxl</code> non riesce ad acquisirlo e solleva <code>PermissionError</code>.
   </div>
+  <h3>Foglio Liquid</h3>
+  <p>Movimenti di liquidità: data, tipo (<code>Deposit</code>, <code>Withdrawal</code>, <code>Interest</code>, <code>Fee</code>), importo, nota e saldo progressivo. Bonus e plusvalenze realizzate compaiono come <code>Interest</code>; le minusvalenze come <code>Fee</code>. Il Risk Manager non considera le righe <code>Fee</code>.</p>
 </section>
 
 <hr class="section">
@@ -241,7 +242,7 @@ code {
 <section id="opt-overview">
   <div class="part-label">Notebook 1</div>
   <h2>QuantPAC Optimizer</h2>
-  <p>L'obiettivo del primo notebook è duplice: fotografare la performance corrente del portafoglio e calcolare l'allocazione ottimale dell'ordine settimanale secondo cinque modelli quantitativi distinti. Il risultato pratico è una tabella che indica quanti euro investire su ciascuno strumento nella prossima seduta, rispettando budget e vincoli di piattaforma.</p>
+  <p>L'obiettivo del primo notebook è duplice: fotografare la performance corrente del portafoglio e calcolare l'allocazione ottimale dell'ordine settimanale secondo cinque modelli quantitativi (Equal Weight, Max Sharpe, Min Volatility, Risk Parity, Momentum). Il risultato pratico è una tabella che indica quanti euro investire su ciascuno strumento nella prossima seduta, rispettando budget e vincoli di piattaforma.</p>
 </section>
 
 <section id="opt-notation">
@@ -302,10 +303,10 @@ code {
 
 <section id="opt-sharpe-ratio">
   <h3>Indice di Sharpe</h3>
-  <p>Il rapporto di Sharpe (Sharpe, 1966) misura il rendimento in eccesso per unità di rischio. Nella forma generale prevede il tasso privo di rischio $r_f$; nell'implementazione $r_f = 0$, scelta accettabile quando si comparano portafogli alternativi nella stessa valuta e asset class.</p>
+  <p>Il rapporto di Sharpe (Sharpe, 1966) misura il rendimento in eccesso per unità di rischio. Nella forma generale prevede il tasso privo di rischio $r_f$; nell'implementazione $r_f$ è il tasso netto sulla liquidità (tasso lordo × (1 − aliquota), da <em>Config</em>).</p>
 
   <div class="formula-block">
-    $$S(\mathbf{w}) = \frac{\mathbf{w}^\top\hat{\boldsymbol{\mu}} - r_f}{\sqrt{\mathbf{w}^\top\hat{\boldsymbol{\Sigma}}\,\mathbf{w}}} \;\xrightarrow{r_f\,=\,0}\; \frac{\mathbf{w}^\top\hat{\boldsymbol{\mu}}}{\sigma_p(\mathbf{w})}$$
+    $$S(\mathbf{w}) = \frac{\mathbf{w}^\top\hat{\boldsymbol{\mu}} - r_f}{\sqrt{\mathbf{w}^\top\hat{\boldsymbol{\Sigma}}\,\mathbf{w}}} $$
   </div>
 
   <p>Lo Sharpe ratio è <em>invariante rispetto alla scala</em>: moltiplicare $\mathbf{w}$ per una costante positiva non lo modifica. Questa proprietà implica che il portafoglio a massimo Sharpe è il punto sulla frontiera efficiente tangente alla Capital Market Line, ed è unico a meno di riscalamento.</p>
@@ -398,53 +399,6 @@ code {
   </div>
 </section>
 
-<section id="opt-bl">
-  <h3>Modello 5 — Black-Litterman</h3>
-  <p>Il modello Black-Litterman (1990, 1992) risolve la sensibilità estrema del portafoglio di Markowitz alle stime di $\hat{\boldsymbol{\mu}}$, combinando un prior bayesiano fondato sull'equilibrio di mercato con le <em>views</em> soggettive dell'investitore.</p>
-
-  <h4>Step 1 — Rendimenti di equilibrio (Prior)</h4>
-  <p>I rendimenti impliciti $\boldsymbol{\Pi}$ sono i rendimenti che renderebbero ottimali i pesi di mercato $\mathbf{w}_{\mathrm{mkt}}$ nel modello CAPM, ottenuti per inversione:</p>
-
-  <div class="formula-block">
-    $$\boldsymbol{\Pi} = \delta\,\hat{\boldsymbol{\Sigma}}\,\mathbf{w}_{\mathrm{mkt}}$$
-  </div>
-
-  <table class="notation">
-    <thead><tr><th>Simbolo</th><th>Definizione</th><th>Valore</th></tr></thead>
-    <tbody>
-      <tr><td>$\boldsymbol{\Pi}$</td><td>Rendimenti di equilibrio impliciti nel mercato</td><td>calcolato</td></tr>
-      <tr><td>$\delta$</td><td>Coefficiente di avversione al rischio dell'investitore medio</td><td>$2.5$</td></tr>
-      <tr><td>$\mathbf{w}_{\mathrm{mkt}}$</td><td>Proxy del portafoglio di mercato</td><td>pesi uguali $1/N$</td></tr>
-      <tr><td>$\tau$</td><td>Scaling dell'incertezza sul prior (tipicamente $1/T$ o $0.05$)</td><td>$0.05$</td></tr>
-    </tbody>
-  </table>
-
-  <h4>Step 2 — Encoding delle views</h4>
-  <p>Le views dell'investitore assumono la forma $\mathbf{P}\boldsymbol{\mu} = \mathbf{q} + \boldsymbol{\varepsilon}$, con $\boldsymbol{\varepsilon} \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\Omega})$:</p>
-
-  <table class="notation">
-    <thead><tr><th>Simbolo</th><th>Definizione</th><th>Valore</th></tr></thead>
-    <tbody>
-      <tr><td>$K$</td><td>Numero di views espresse dall'investitore</td><td>$1$</td></tr>
-      <tr><td>$\mathbf{P}$</td><td>Matrice di picking $K \times N$: riga $k$ seleziona gli asset coinvolti nella view $k$</td><td>$[1,-1,0,\ldots]$</td></tr>
-      <tr><td>$\mathbf{q}$</td><td>Vettore $K \times 1$ dei rendimenti attesi nelle views</td><td>$[0.05]$ (5% annuo)</td></tr>
-      <tr><td>$\boldsymbol{\Omega}$</td><td>Matrice $K \times K$ di incertezza sulle views (diagonale)</td><td>$\mathrm{diag}(0.001)$</td></tr>
-    </tbody>
-  </table>
-
-  <h4>Step 3 — Aggiornamento bayesiano</h4>
-
-  <div class="formula-block">
-    $$\mathbf{M}^{-1} = \Bigl[(\tau\hat{\boldsymbol{\Sigma}})^{-1} + \mathbf{P}^\top\boldsymbol{\Omega}^{-1}\mathbf{P}\Bigr]^{-1}$$
-
-    $$\hat{\boldsymbol{\mu}}_{\mathrm{BL}} = \mathbf{M}^{-1}\!\Bigl[(\tau\hat{\boldsymbol{\Sigma}})^{-1}\boldsymbol{\Pi} + \mathbf{P}^\top\boldsymbol{\Omega}^{-1}\mathbf{q}\Bigr]$$
-
-    $$\hat{\boldsymbol{\Sigma}}_{\mathrm{BL}} = \hat{\boldsymbol{\Sigma}} + \mathbf{M}^{-1}$$
-  </div>
-
-  <p>Il portafoglio finale è il massimo Sharpe calcolato su $(\hat{\boldsymbol{\mu}}_{\mathrm{BL}},\, \hat{\boldsymbol{\Sigma}}_{\mathrm{BL}})$. Il prior di equilibrio agisce come regolarizzatore: in assenza di views forti ($\boldsymbol{\Omega} \to \infty$) il portafoglio converge a $\mathbf{w}_{\mathrm{mkt}}$; con views certe ($\boldsymbol{\Omega} \to \mathbf{0}$) converge al massimo Sharpe classico calcolato su $\mathbf{q}$.</p>
-</section>
-
 <section id="opt-integer">
   <h3>Allocazione intera con vincoli di budget</h3>
   <p>Trade Republic richiede importi interi in euro. La funzione <code>allocate_integers()</code> implementa il <strong>metodo dei resti più grandi</strong> (Largest Remainder Method), che minimizza l'errore quadratico complessivo rispetto ai pesi target tra tutte le soluzioni intere sommanti a $B$.</p>
@@ -473,7 +427,7 @@ code {
 
 <section id="opt-dip">
   <h3>Regola Dip-Buying</h3>
-  <p>Implementa un meccanismo contrarian automatico ispirato al <em>value averaging</em> di Edleson (1991): quando uno strumento subisce una correzione superiore alla soglia $\theta$ in $L$ giorni, l'ordine viene aumentato di $\Delta$ euro.</p>
+  <p>Implementa un meccanismo contrarian automatico ispirato al <em>value averaging</em> di Edleson (1991): quando uno strumento ha un rendimento inferiore alla soglia $\theta$ in $L$ giorni, l'ordine viene aumentato di $\Delta$ euro.</p>
 
   <div class="formula-block">
     $$\mathrm{ret}_L(i) = \frac{P_{i,T}}{P_{i,T-L}} - 1$$
@@ -487,10 +441,11 @@ code {
     <thead><tr><th>Simbolo</th><th>Definizione</th><th>Default</th></tr></thead>
     <tbody>
       <tr><td>$L$</td><td>Finestra di lookback in giorni calendario</td><td>$30$</td></tr>
-      <tr><td>$\theta$</td><td>Soglia di drawdown per attivare la regola</td><td>$-7\%$</td></tr>
+      <tr><td>$\theta$</td><td>Soglia di rendimento (<em>Config</em>, Dip threshold)</td><td>$-7\%$</td></tr>
       <tr><td>$\Delta$</td><td>Euro extra da aggiungere all'ordine in caso di dip</td><td>$5$ EUR</td></tr>
     </tbody>
   </table>
+  <p>Il confronto è tra l'ultimo prezzo e quello di $L$ giorni di calendario prima (non il massimo del periodo). La soglia è la stessa per tutti gli strumenti, quindi scatta più spesso su quelli volatili.</p>
 </section>
 
 <section id="opt-frontier">
@@ -742,6 +697,7 @@ code {
       <tbody>
         <tr><td>Config</td><td>A: Label · B: Nome · C: Ticker · D: Valuta · E: Asset class · F: Note</td><td>Lista strumenti e parametri budget</td></tr>
         <tr><td>Data</td><td>A: Label · B: Date · C: Price (EUR) · D: Units · E: Invested (EUR)</td><td>Storico acquisti, una riga per ordine</td></tr>
+        <tr><td>Liquid</td><td>A: Date · B: Type · C: Amount · D: Note · E: Balance</td><td>Movimenti di liquidità</td></tr>
         <tr><td>Results</td><td>Variabile (scritto dai notebook)</td><td>Output di performance e rischio</td></tr>
         <tr><td>README</td><td>—</td><td>Istruzioni d'uso in linguaggio naturale</td></tr>
       </tbody>
@@ -751,7 +707,7 @@ code {
   <p>Aprire il foglio <em>Config</em> e aggiungere una riga con: Label univoco (es. <code>NVDA</code>), nome per esteso, ticker Yahoo Finance valido, valuta, tipo di asset. Salvare il file. Al successivo avvio di entrambi i notebook, lo strumento viene rilevato e incluso automaticamente in tutti i calcoli.</p>
   <div class="callout note">
     <strong>Ticker non in EUR</strong>
-    Se il ticker quota in valuta diversa dall'EUR (es. <code>EGLN.L</code> in GBX), il prezzo inserito nel foglio Data deve essere già convertito in EUR. Per EGLN.L: dividere per 100 (da pence a sterline GBP) e per il tasso EUR/GBP del giorno di acquisto.
+    Usare un ticker quotato in EUR. <code>EGLN.L</code> è già in EUR e non richiede conversioni.
   </div>
 </section>
 
@@ -768,9 +724,9 @@ code {
     <dt>Criptovalute: non-normalità estrema</dt>
     <dd>BTC e ETH presentano kurtosi in eccesso tipicamente &gt; 5–10 e asimmetria negativa pronunciata. Lo Sharpe ratio e il VaR parametrico sottostimano significativamente il rischio reale. Si raccomanda di affiancare sempre VaR storico e CVaR.</dd>
     <dt>Rischio di cambio non modellato</dt>
-    <dd>Gli ETF in valuta estera (CSSPX.MI in USD, EGLN.L in GBX) incorporano rischio di cambio non separato nel modello. Una parte della performance e del rischio deriva dai movimenti EUR/USD e EUR/GBP.</dd>
+    <dd>Alcuni strumenti quotati in EUR hanno sottostanti in altre valute (es. S&amp;P 500, mercati emergenti, oro): il rischio di cambio è incorporato nei prezzi ma non viene separato dal modello.</dd>
     <dt>Costi di transazione</dt>
-    <dd>L'analisi assume costi nulli. Trade Republic applica 1 EUR per ordine: su un ordine da 17 EUR è circa il 6%, non trascurabile per modelli che generano turnover elevato.</dd>
+    <dd>L'analisi assume costi nulli. Le commissioni dipendono dal tipo di ordine: verificare quelle applicate dal proprio broker. Quelle effettivamente pagate sono registrate nel foglio <em>Liquid</em>.</dd>
   </dl>
 </section>
 
@@ -783,7 +739,6 @@ code {
     <li>Tobin, J. (1958). Liquidity Preference as Behavior Towards Risk. <em>The Review of Economic Studies</em>, 25(2), 65–86.</li>
     <li>Merton, R. C. (1980). On Estimating the Expected Return on the Market. <em>Journal of Financial Economics</em>, 8(4), 323–361.</li>
     <li>Best, M. J., &amp; Grauer, R. R. (1991). On the Sensitivity of Mean-Variance-Efficient Portfolios to Changes in Asset Means. <em>The Review of Financial Studies</em>, 4(2), 315–342.</li>
-    <li>Black, F., &amp; Litterman, R. (1992). Global Portfolio Optimization. <em>Financial Analysts Journal</em>, 48(5), 28–43.</li>
     <li>Artzner, P., Delbaen, F., Eber, J.-M., &amp; Heath, D. (1999). Coherent Measures of Risk. <em>Mathematical Finance</em>, 9(3), 203–228.</li>
     <li>Jegadeesh, N., &amp; Titman, S. (1993). Returns to Buying Winners and Selling Losers. <em>The Journal of Finance</em>, 48(1), 65–91.</li>
     <li>Kupiec, P. H. (1995). Techniques for Verifying the Accuracy of Risk Measurement Models. <em>Journal of Derivatives</em>, 3(2), 73–84.</li>
